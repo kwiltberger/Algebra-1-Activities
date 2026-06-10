@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Systems of Equations Matching Game</title>
+
+  <style>
+    :root {
+      --navy: #0f2d44;
+      --blue: #2f80a8;
+      --light-blue: #f0f7fb;
+      --green: #3ca65c;
+      --light-green: #eefaf1;
+      --yellow: #f2b705;
+      --light-yellow: #fff8e6;
+      --purple: #9c64a6;
+      --light-purple: #f3e5f5;
+      --gray: #f6f9fb;
+      --border: #d6e6ef;
+      --text: #1f2933;
+      --wrong: #b42318;
+      --right: #1f7a3f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f7fb, #eefaf1);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      background: var(--navy);
+      color: white;
+      padding: 28px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(15, 45, 68, 0.18);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 34px;
+    }
+
+    .header p {
+      margin: 8px 0 0;
+      font-size: 18px;
+    }
+
+    .directions {
+      background: var(--light-yellow);
+      border-left: 8px solid var(--yellow);
+      padding: 18px;
+      border-radius: 12px;
+      margin-top: 18px;
+    }
+
+    .directions h2 {
+      color: var(--navy);
+      margin-top: 0;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 18px;
+    }
+
+    .scoreboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-weight: bold;
+      color: var(--navy);
+    }
+
+    .score-pill {
+      background: var(--light-blue);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: bold;
+      font-size: 15px;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .primary-btn {
+      background: var(--navy);
+      color: white;
+    }
+
+    .secondary-btn {
+      background: var(--blue);
+      color: white;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .column {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 16px rgba(15, 45, 68, 0.08);
+    }
+
+    .column h2 {
+      color: var(--navy);
+      margin: 0 0 12px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .card {
+      width: 100%;
+      text-align: left;
+      background: var(--gray);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      min-height: 74px;
+      font-size: 16px;
+      white-space: normal;
+    }
+
+    .card .label {
+      display: inline-block;
+      background: var(--navy);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .card.system-card {
+      border-left: 8px solid var(--blue);
+    }
+
+    .card.answer-card {
+      border-left: 8px solid var(--green);
+    }
+
+    .card.selected {
+      background: var(--light-yellow);
+      border-color: var(--yellow);
+      outline: 3px solid rgba(242, 183, 5, 0.25);
+    }
+
+    .card.correct {
+      background: var(--light-green);
+      border-color: var(--green);
+      color: var(--text);
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .card.incorrect {
+      background: #fff0f0;
+      border-color: var(--wrong);
+    }
+
+    .card:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.good {
+      background: var(--light-green);
+      border-left: 8px solid var(--green);
+      color: var(--right);
+    }
+
+    .feedback.try {
+      background: #fff0f0;
+      border-left: 8px solid var(--wrong);
+      color: var(--wrong);
+    }
+
+    .completion {
+      display: none;
+      background: var(--light-purple);
+      border-left: 8px solid var(--purple);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .completion.show {
+      display: block;
+    }
+
+    .completion h2 {
+      color: var(--navy);
+      margin-top: 0;
+    }
+
+    .hint-box {
+      background: var(--light-blue);
+      border-left: 8px solid var(--blue);
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 18px;
+    }
+
+    .hint-box h2 {
+      color: var(--navy);
+      margin-top: 0;
+    }
+
+    .small {
+      font-size: 14px;
+    }
+
+    @media (max-width: 800px) {
+      .game-board {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <header class="header">
+      <h1>Systems of Equations Matching Game</h1>
+      <p>Match each system with its correct solution or solution type.</p>
+    </header>
+
+    <section class="directions">
+      <h2>Directions</h2>
+      <p>Click one card from the <strong>Systems</strong> column. Then click the matching card from the <strong>Solutions</strong> column.</p>
+      <p>A correct match will stay highlighted. If the match is incorrect, try again. Your goal is to match all 12 pairs.</p>
+    </section>
+
+    <section class="controls">
+      <div class="scoreboard">
+        <span class="score-pill">Matches: <span id="matches">0</span>/12</span>
+        <span class="score-pill">Attempts: <span id="attempts">0</span></span>
+        <span class="score-pill">Accuracy: <span id="accuracy">100%</span></span>
+      </div>
+
+      <div>
+        <button class="secondary-btn" onclick="showHint()">Need a Hint?</button>
+        <button class="primary-btn" onclick="resetGame()">Reset Game</button>
+      </div>
+    </section>
+
+    <div id="feedback" class="feedback"></div>
+
+    <section class="game-board">
+      <div class="column">
+        <h2>Systems</h2>
+        <div id="systemsColumn"></div>
+      </div>
+
+      <div class="column">
+        <h2>Solutions</h2>
+        <div id="answersColumn"></div>
+      </div>
+    </section>
+
+    <section id="hintBox" class="hint-box" style="display:none;">
+      <h2>Helpful Hints</h2>
+      <p><strong>Graphing:</strong> The solution is where the lines intersect.</p>
+      <p><strong>Substitution:</strong> If both equations equal y, set them equal to each other.</p>
+      <p><strong>Elimination:</strong> Add or subtract equations to cancel a variable.</p>
+      <p><strong>No solution:</strong> Same slope, different y-intercepts. The lines are parallel.</p>
+      <p><strong>Infinitely many solutions:</strong> The equations are the same line.</p>
+    </section>
+
+    <section id="completion" class="completion">
+      <h2>Great Job!</h2>
+      <p>You matched all of the systems correctly.</p>
+      <p><strong>Completion Code:</strong> SYSTEMS-MATCH</p>
+      <p class="small">Write this code down if your teacher asks for proof of completion.</p>
+    </section>
+
+  </div>
+
+  <script>
+    const pairs = [
+      {
+        id: "p1",
+        system: "y = x + 2<br>y = -x + 6",
+        answer: "(2, 4)"
+      },
+      {
+        id: "p2",
+        system: "y = 2x - 1<br>y = -x + 5",
+        answer: "(2, 3)"
+      },
+      {
+        id: "p3",
+        system: "y = x + 4<br>x + y = 12",
+        answer: "(4, 8)"
+      },
+      {
+        id: "p4",
+        system: "y = 3x - 2<br>2x + y = 13",
+        answer: "(3, 7)"
+      },
+      {
+        id: "p5",
+        system: "x + y = 11<br>x - y = 5",
+        answer: "(8, 3)"
+      },
+      {
+        id: "p6",
+        system: "2x + y = 12<br>2x - y = 4",
+        answer: "(4, 4)"
+      },
+      {
+        id: "p7",
+        system: "3x + 2y = 18<br>3x - 2y = 6",
+        answer: "(4, 3)"
+      },
+      {
+        id: "p8",
+        system: "y = 3x - 1<br>y = -x + 7",
+        answer: "(2, 5)"
+      },
+      {
+        id: "p9",
+        system: "y = 2x + 3<br>y = 2x - 4",
+        answer: "No solution"
+      },
+      {
+        id: "p10",
+        system: "y = -x + 5<br>2y = -2x + 10",
+        answer: "Infinitely many solutions"
+      },
+      {
+        id: "p11",
+        system: "y = x<br>y = -x + 4",
+        answer: "(2, 2)"
+      },
+      {
+        id: "p12",
+        system: "x = y + 1<br>2x + y = 10",
+        answer: "(11/3, 8/3)"
+      }
+    ];
+
+    let selectedSystem = null;
+    let selectedAnswer = null;
+    let matches = 0;
+    let attempts = 0;
+    let matchedIds = new Set();
+
+    const systemsColumn = document.getElementById("systemsColumn");
+    const answersColumn = document.getElementById("answersColumn");
+    const feedback = document.getElementById("feedback");
+    const matchesDisplay = document.getElementById("matches");
+    const attemptsDisplay = document.getElementById("attempts");
+    const accuracyDisplay = document.getElementById("accuracy");
+    const completion = document.getElementById("completion");
+    const hintBox = document.getElementById("hintBox");
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderGame() {
+      systemsColumn.innerHTML = "";
+      answersColumn.innerHTML = "";
+
+      const shuffledSystems = shuffle(pairs);
+      const shuffledAnswers = shuffle(pairs);
+
+      shuffledSystems.forEach((pair, index) => {
+        const card = document.createElement("button");
+        card.className = "card system-card";
+        card.dataset.id = pair.id;
+        card.innerHTML = `<span class="label">System ${index + 1}</span><br>${pair.system}`;
+        card.onclick = () => selectSystem(card, pair.id);
+        systemsColumn.appendChild(card);
+      });
+
+      shuffledAnswers.forEach((pair, index) => {
+        const card = document.createElement("button");
+        card.className = "card answer-card";
+        card.dataset.id = pair.id;
+        card.innerHTML = `<span class="label">Solution ${index + 1}</span><br><strong>${pair.answer}</strong>`;
+        card.onclick = () => selectAnswer(card, pair.id);
+        answersColumn.appendChild(card);
+      });
+    }
+
+    function selectSystem(card, id) {
+      if (matchedIds.has(id)) return;
+
+      document.querySelectorAll(".system-card").forEach(c => {
+        if (!c.classList.contains("correct")) c.classList.remove("selected");
+      });
+
+      selectedSystem = { card, id };
+      card.classList.add("selected");
+
+      checkMatch();
+    }
+
+    function selectAnswer(card, id) {
+      if (matchedIds.has(id)) return;
+
+      document.querySelectorAll(".answer-card").forEach(c => {
+        if (!c.classList.contains("correct")) c.classList.remove("selected");
+      });
+
+      selectedAnswer = { card, id };
+      card.classList.add("selected");
+
+      checkMatch();
+    }
+
+    function checkMatch() {
+      if (!selectedSystem || !selectedAnswer) return;
+
+      attempts++;
+
+      if (selectedSystem.id === selectedAnswer.id) {
+        matches++;
+        matchedIds.add(selectedSystem.id);
+
+        selectedSystem.card.classList.remove("selected");
+        selectedAnswer.card.classList.remove("selected");
+
+        selectedSystem.card.classList.add("correct");
+        selectedAnswer.card.classList.add("correct");
+
+        selectedSystem.card.disabled = true;
+        selectedAnswer.card.disabled = true;
+
+        showFeedback("Correct match! Nice work.", "good");
+
+        selectedSystem = null;
+        selectedAnswer = null;
+
+        if (matches === pairs.length) {
+          completion.classList.add("show");
+          showFeedback("You completed the matching game!", "good");
+        }
+
+      } else {
+        selectedSystem.card.classList.add("incorrect");
+        selectedAnswer.card.classList.add("incorrect");
+
+        showFeedback("Not quite. Try another match.", "try");
+
+        setTimeout(() => {
+          if (selectedSystem && selectedSystem.card) {
+            selectedSystem.card.classList.remove("selected", "incorrect");
+          }
+          if (selectedAnswer && selectedAnswer.card) {
+            selectedAnswer.card.classList.remove("selected", "incorrect");
+          }
+
+          selectedSystem = null;
+          selectedAnswer = null;
+        }, 800);
+      }
+
+      updateScore();
+    }
+
+    function updateScore() {
+      matchesDisplay.textContent = matches;
+      attemptsDisplay.textContent = attempts;
+
+      const accuracy = attempts === 0 ? 100 : Math.round((matches / attempts) * 100);
+      accuracyDisplay.textContent = accuracy + "%";
+    }
+
+    function showFeedback(message, type) {
+      feedback.textContent = message;
+      feedback.className = "feedback show " + type;
+    }
+
+    function showHint() {
+      hintBox.style.display = hintBox.style.display === "none" ? "block" : "none";
+    }
+
+    function resetGame() {
+      selectedSystem = null;
+      selectedAnswer = null;
+      matches = 0;
+      attempts = 0;
+      matchedIds = new Set();
+      completion.classList.remove("show");
+      hintBox.style.display = "none";
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      updateScore();
+      renderGame();
+    }
+
+    renderGame();
+    updateScore();
+  </script>
+</body>
+</html>
